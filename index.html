@@ -41,6 +41,12 @@
             --glow-two: rgba(21, 128, 61, 0.2);
         }
 
+        body[data-custom-accent="true"] {
+            --primary-gradient: linear-gradient(135deg, var(--accent-color) 0%, color-mix(in srgb, var(--accent-color), #0f0f23 35%) 100%);
+        }
+
+        .weather-widget[hidden], .quick-links-container[hidden], .search-container[hidden] { display: none; }
+
         body[data-glass="clear"] {
             --bg-card: rgba(255, 255, 255, 0.025);
             --border-color: rgba(255, 255, 255, 0.08);
@@ -571,6 +577,10 @@
             animation: fadeIn 1s ease-out 0.3s both;
         }
 
+        .bookmarks-content[hidden] {
+            display: none;
+        }
+
         .section-header {
             display: flex;
             justify-content: space-between;
@@ -927,6 +937,10 @@
                 padding: 1rem;
             }
 
+            .fuel-container { padding: 1rem; }
+            .fuel-form-grid { grid-template-columns: 1fr; }
+            .fuel-card { padding: 1rem; }
+
             .header {
                 margin-bottom: 2rem;
             }
@@ -1215,6 +1229,7 @@
         /* ===== MAIN TABS ===== */
         .main-tabs {
             display: flex;
+            overflow-x: auto;
             background: rgba(15, 15, 35, 0.95);
             border-bottom: 1px solid var(--border-color);
             padding: 0 2rem;
@@ -1225,6 +1240,8 @@
         }
         .main-tab {
             padding: 0.9rem 1.5rem;
+            flex-shrink: 0;
+            white-space: nowrap;
             background: none;
             border: none;
             border-bottom: 2px solid transparent;
@@ -1596,6 +1613,52 @@
         .journal-past-text { font-size: 0.94rem; line-height: 1.75; color: var(--text-secondary); white-space: pre-wrap; padding-top: 0.8rem; }
         .journal-empty { text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.95rem; }
 
+        /* ===== FUEL LOG ===== */
+        .fuel-container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .fuel-header { margin-bottom: 1.5rem; }
+        .fuel-title { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .fuel-description { color: var(--text-secondary); line-height: 1.6; }
+        .fuel-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        .fuel-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .fuel-field { display: flex; flex-direction: column; gap: 0.45rem; }
+        .fuel-field label { color: var(--text-secondary); font-size: 0.9rem; }
+        .fuel-field input, .fuel-field select {
+            width: 100%; padding: 0.75rem; border-radius: 9px;
+            border: 1px solid var(--border-color); background: rgba(255,255,255,0.06);
+            color: var(--text-primary); font: inherit;
+        }
+        .fuel-field select option { background: var(--bg-dark); color: var(--text-primary); }
+        .fuel-live-result, .fuel-summary {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem; margin-top: 1rem;
+        }
+        .fuel-metric {
+            background: rgba(255,255,255,0.04); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 0.9rem;
+        }
+        .fuel-metric-label { display: block; color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.35rem; }
+        .fuel-metric-value { font-size: 1.15rem; font-weight: 600; }
+        .fuel-form-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
+        .fuel-section-title { font-size: 1.2rem; margin-bottom: 1rem; }
+        .fuel-log-list { display: grid; gap: 0.75rem; }
+        .fuel-log-card {
+            display: grid; grid-template-columns: 1fr auto; gap: 0.75rem;
+            align-items: center; padding: 1rem; border: 1px solid var(--border-color);
+            border-radius: 12px; background: rgba(255,255,255,0.035);
+        }
+        .fuel-log-date { font-weight: 600; margin-bottom: 0.4rem; }
+        .fuel-log-details { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+        .fuel-log-delete {
+            background: transparent; border: 1px solid var(--border-color); border-radius: 8px;
+            color: var(--text-secondary); padding: 0.45rem 0.7rem; cursor: pointer;
+        }
+        .fuel-log-delete:hover { color: #f5576c; border-color: #f5576c; }
+        .setting-color { width: 48px; height: 34px; padding: 2px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; cursor: pointer; }
+
         /* ===== TODO ===== */
         .todo-container { max-width: 800px; margin: 0 auto; padding: 2rem; }
         .todo-header {
@@ -1719,6 +1782,7 @@
             <button class="main-tab" data-tab="timeline">⏱️ 时间轴</button>
             <button class="main-tab" data-tab="todos">✅ 待办清单</button>
             <button class="main-tab" data-tab="journal">📖 日记</button>
+            <button class="main-tab" data-tab="fuel">⛽ 油耗</button>
         </nav>
 
         <!-- Bookmarks Tab -->
@@ -1728,7 +1792,7 @@
             <div class="header" aria-hidden="true"></div>
 
             <!-- Weather Widget -->
-            <div class="weather-widget">
+            <div class="weather-widget" id="weatherWidget">
                 <div class="weather-info">
                     <div class="weather-icon" id="weatherIcon">☀️</div>
                     <div class="weather-details">
@@ -1740,7 +1804,7 @@
             </div>
 
             <!-- Quick Links -->
-            <div class="quick-links-container">
+            <div class="quick-links-container" id="quickLinksSection">
                 <div class="quick-links-header">
                     <h3>⚡ 常用网站</h3>
                     <button class="quick-link-add-btn" id="addQuickLinkBtn">+</button>
@@ -1751,7 +1815,7 @@
             </div>
 
             <!-- Search -->
-            <div class="search-container">
+            <div class="search-container" id="searchSection">
                 <div class="search-group">
                     <span class="type-text">搜索引擎</span>
                     <ul class="search-type">
@@ -1803,17 +1867,20 @@
                 <div class="section-header">
                     <h2 class="section-title">我的书签</h2>
                     <div class="action-buttons">
+                        <button class="btn" id="toggleBookmarksBtn" type="button" aria-expanded="false" aria-controls="bookmarksContent">展开书签</button>
                         <button class="btn" onclick="openManageCategoriesModal()">📁 管理分类</button>
                         <button class="btn primary" onclick="openAddBookmarkModal()">➕ 添加书签</button>
                     </div>
                 </div>
 
-                <div class="category-filters" id="categoryFilters">
-                    <!-- Category buttons will be rendered here -->
-                </div>
+                <div class="bookmarks-content" id="bookmarksContent" hidden>
+                    <div class="category-filters" id="categoryFilters">
+                        <!-- Category buttons will be rendered here -->
+                    </div>
 
-                <div class="bookmarks-grid" id="bookmarksGrid">
-                    <!-- Bookmarks will be rendered here -->
+                    <div class="bookmarks-grid" id="bookmarksGrid">
+                        <!-- Bookmarks will be rendered here -->
+                    </div>
                 </div>
             </div>
         </div>
@@ -1924,6 +1991,56 @@
             </div>
         </div><!-- end tab-journal -->
 
+        <!-- Fuel Economy Tab -->
+        <div class="tab-panel" id="tab-fuel">
+            <div class="fuel-container">
+                <header class="fuel-header">
+                    <h2 class="fuel-title">⛽ 加油与油耗记录</h2>
+                    <p class="fuel-description">填写本次加油金额、油量和本次行驶距离，自动计算单价与油耗。油量支持升、美制加仑和英制加仑。</p>
+                </header>
+                <form class="fuel-card" id="fuelLogForm">
+                    <div class="fuel-form-grid">
+                        <div class="fuel-field">
+                            <label for="fuelDate">加油日期</label>
+                            <input type="date" id="fuelDate" required>
+                        </div>
+                        <div class="fuel-field">
+                            <label for="fuelAmount">加油金额</label>
+                            <input type="number" id="fuelAmount" min="0" step="0.01" required placeholder="例如：50">
+                        </div>
+                        <div class="fuel-field">
+                            <label for="fuelVolume">加油量</label>
+                            <input type="number" id="fuelVolume" min="0.001" step="0.001" required placeholder="输入数量">
+                        </div>
+                        <div class="fuel-field">
+                            <label for="fuelVolumeUnit">油量单位</label>
+                            <select id="fuelVolumeUnit">
+                                <option value="liters">升（L）</option>
+                                <option value="usGallons">美制加仑（US gal）</option>
+                                <option value="imperialGallons">英制加仑（Imp gal）</option>
+                            </select>
+                        </div>
+                        <div class="fuel-field">
+                            <label for="fuelDistance">本次行驶距离（公里）</label>
+                            <input type="number" id="fuelDistance" min="0.001" step="0.1" required placeholder="例如：420">
+                        </div>
+                    </div>
+                    <div class="fuel-live-result" id="fuelLiveResult" aria-live="polite"></div>
+                    <div class="fuel-form-actions">
+                        <button class="btn primary" type="submit">保存加油记录</button>
+                    </div>
+                </form>
+                <section class="fuel-card" aria-labelledby="fuelSummaryTitle">
+                    <h3 class="fuel-section-title" id="fuelSummaryTitle">累计统计</h3>
+                    <div class="fuel-summary" id="fuelSummary"></div>
+                </section>
+                <section class="fuel-card" aria-labelledby="fuelLogTitle">
+                    <h3 class="fuel-section-title" id="fuelLogTitle">加油记录</h3>
+                    <div class="fuel-log-list" id="fuelLogList"></div>
+                </section>
+            </div>
+        </div><!-- end tab-fuel -->
+
     </div><!-- end mainApp -->
 
     <!-- Timeline Modal -->
@@ -2015,7 +2132,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">网址</label>
-                    <input type="url" class="form-input" id="bookmarkUrl" required placeholder="https://">
+                    <input type="text" inputmode="url" autocomplete="url" class="form-input" id="bookmarkUrl" required placeholder="https://">
                 </div>
                 <div class="form-group">
                     <label class="form-label">描述（可选）</label>
@@ -2049,7 +2166,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">网址</label>
-                    <input type="url" class="form-input" id="quickLinkUrl" required placeholder="https://">
+                    <input type="text" inputmode="url" autocomplete="url" class="form-input" id="quickLinkUrl" required placeholder="https://">
                 </div>
                 <div class="form-group">
                     <label class="form-label">图标（emoji，可选）</label>
@@ -2126,6 +2243,22 @@
                     <span>书签网址<small>隐藏书签地址，界面更简洁</small></span>
                     <input class="setting-switch" type="checkbox" id="hideBookmarkUrlSetting">
                 </label>
+                <label class="setting-row">
+                    <span>天气模块<small>显示或隐藏主页天气信息</small></span>
+                    <input class="setting-switch" type="checkbox" id="showWeatherSetting">
+                </label>
+                <label class="setting-row">
+                    <span>搜索模块<small>显示或隐藏主页搜索框</small></span>
+                    <input class="setting-switch" type="checkbox" id="showSearchSetting">
+                </label>
+                <label class="setting-row">
+                    <span>常用网站模块<small>显示或隐藏快捷网站</small></span>
+                    <input class="setting-switch" type="checkbox" id="showQuickLinksSetting">
+                </label>
+                <label class="setting-row">
+                    <span>强调色<small>自定义按钮和主题渐变颜色</small></span>
+                    <input class="setting-color" type="color" id="accentColorSetting" aria-label="选择强调色">
+                </label>
                 <button class="btn" id="resetAppearanceBtn" type="button">恢复默认外观</button>
             </div>
         </div>
@@ -2176,13 +2309,19 @@
         let todos = [];
         let todoFilter = 'all';
         let journal = {};
+        let fuelLogs = [];
         let journalSaveTimer = null;
         let journalTodayKey = '';
         let journalInitialized = false;
         let uiInitialized = false;
         let loginPending = false;
         const APPEARANCE_KEY = 'front-page-appearance';
-        const DEFAULT_APPEARANCE = { theme: 'purple', motion: true, glass: 'balanced', density: 'comfortable', hideBookmarkUrl: false };
+        const BOOKMARKS_COLLAPSED_KEY = 'front-page-bookmarks-collapsed';
+        let bookmarksCollapsed = localStorage.getItem(BOOKMARKS_COLLAPSED_KEY) !== 'false';
+        const DEFAULT_APPEARANCE = {
+            theme: 'purple', motion: true, glass: 'balanced', density: 'comfortable',
+            hideBookmarkUrl: false, showWeather: true, showSearch: true, showQuickLinks: true, accentColor: ''
+        };
         let appearanceSettings = { ...DEFAULT_APPEARANCE };
 
         // Timeline state
@@ -3400,6 +3539,7 @@
             }
             todos = Array.isArray(data.todos) ? data.todos : [];
             journal = data.journal && typeof data.journal === 'object' ? data.journal : {};
+            fuelLogs = Array.isArray(data.fuelLogs) ? data.fuelLogs : [];
         }
 
         function cacheUserData(uid, data) {
@@ -3432,6 +3572,7 @@
             if (document.getElementById('tab-journal').classList.contains('active')) {
                 renderJournalPastEntries();
             }
+            renderFuelLogs();
         }
 
         // 加载用户数据
@@ -3455,6 +3596,7 @@
                     console.log('ℹ️ 新用户，使用默认数据');
                     bookmarks = JSON.parse(JSON.stringify(defaultBookmarks));
                     quickLinks = JSON.parse(JSON.stringify(defaultQuickLinks));
+                    fuelLogs = [];
                     await saveUserData();
                 }
 
@@ -3494,6 +3636,7 @@
                     tlProjects: tlState.projects,
                     todos: todos,
                     journal: journal,
+                    fuelLogs: fuelLogs,
                     lastUpdated: new Date().toISOString()
                 };
                 cacheUserData(currentUser.uid, dataToSave);
@@ -3519,6 +3662,7 @@
             setupSearch();
             setupWeather();
             setupQuickLinks();
+            setupBookmarksCollapse();
             setupCategoryFilters();
             renderQuickLinks();
             setupMainTabs();
@@ -3527,6 +3671,8 @@
             setupTodoHandlers();
             setupImportExport();
             setupAppearanceSettings();
+            setupFuelEconomy();
+            renderFuelLogs();
             uiInitialized = true;
         }
 
@@ -3535,6 +3681,15 @@
             document.body.dataset.motion = appearanceSettings.motion ? 'on' : 'off';
             document.body.dataset.glass = appearanceSettings.glass;
             document.body.dataset.density = appearanceSettings.density;
+            document.body.dataset.customAccent = appearanceSettings.accentColor ? 'true' : 'false';
+            if (appearanceSettings.accentColor) {
+                document.body.style.setProperty('--accent-color', appearanceSettings.accentColor);
+            } else {
+                document.body.style.removeProperty('--accent-color');
+            }
+            document.getElementById('weatherWidget').hidden = !appearanceSettings.showWeather;
+            document.getElementById('searchSection').hidden = !appearanceSettings.showSearch;
+            document.getElementById('quickLinksSection').hidden = !appearanceSettings.showQuickLinks;
 
             document.querySelectorAll('[data-theme-value]').forEach(button => {
                 button.classList.toggle('active', button.dataset.themeValue === appearanceSettings.theme);
@@ -3543,10 +3698,15 @@
             const glassInput = document.getElementById('glassSetting');
             const densityInput = document.getElementById('densitySetting');
             const hideBookmarkUrlInput = document.getElementById('hideBookmarkUrlSetting');
+            const accentColorInput = document.getElementById('accentColorSetting');
             if (motionInput) motionInput.checked = appearanceSettings.motion;
             if (glassInput) glassInput.value = appearanceSettings.glass;
             if (densityInput) densityInput.value = appearanceSettings.density;
             if (hideBookmarkUrlInput) hideBookmarkUrlInput.checked = !!appearanceSettings.hideBookmarkUrl;
+            document.getElementById('showWeatherSetting').checked = appearanceSettings.showWeather;
+            document.getElementById('showSearchSetting').checked = appearanceSettings.showSearch;
+            document.getElementById('showQuickLinksSetting').checked = appearanceSettings.showQuickLinks;
+            if (accentColorInput) accentColorInput.value = appearanceSettings.accentColor || '#667eea';
         }
 
         function saveAppearanceSettings() {
@@ -3563,7 +3723,11 @@
                         motion: typeof saved.motion === 'boolean' ? saved.motion : DEFAULT_APPEARANCE.motion,
                         glass: ['clear', 'balanced', 'solid'].includes(saved.glass) ? saved.glass : DEFAULT_APPEARANCE.glass,
                         density: ['comfortable', 'compact'].includes(saved.density) ? saved.density : DEFAULT_APPEARANCE.density,
-                        hideBookmarkUrl: typeof saved.hideBookmarkUrl === 'boolean' ? saved.hideBookmarkUrl : DEFAULT_APPEARANCE.hideBookmarkUrl
+                        hideBookmarkUrl: typeof saved.hideBookmarkUrl === 'boolean' ? saved.hideBookmarkUrl : DEFAULT_APPEARANCE.hideBookmarkUrl,
+                        showWeather: typeof saved.showWeather === 'boolean' ? saved.showWeather : DEFAULT_APPEARANCE.showWeather,
+                        showSearch: typeof saved.showSearch === 'boolean' ? saved.showSearch : DEFAULT_APPEARANCE.showSearch,
+                        showQuickLinks: typeof saved.showQuickLinks === 'boolean' ? saved.showQuickLinks : DEFAULT_APPEARANCE.showQuickLinks,
+                        accentColor: typeof saved.accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor : DEFAULT_APPEARANCE.accentColor
                     };
                 }
             } catch (error) {
@@ -3611,6 +3775,20 @@
                 saveAppearanceSettings();
                 renderBookmarks();
             });
+            [
+                ['showWeatherSetting', 'showWeather'],
+                ['showSearchSetting', 'showSearch'],
+                ['showQuickLinksSetting', 'showQuickLinks']
+            ].forEach(([inputId, setting]) => {
+                document.getElementById(inputId).addEventListener('change', event => {
+                    appearanceSettings[setting] = event.target.checked;
+                    saveAppearanceSettings();
+                });
+            });
+            document.getElementById('accentColorSetting').addEventListener('input', event => {
+                appearanceSettings.accentColor = event.target.value;
+                saveAppearanceSettings();
+            });
             document.getElementById('resetAppearanceBtn').addEventListener('click', () => {
                 appearanceSettings = { ...DEFAULT_APPEARANCE };
                 saveAppearanceSettings();
@@ -3636,7 +3814,8 @@
                     })),
                     tlProjects: tlState.projects,
                     todos,
-                    journal
+                    journal,
+                    fuelLogs
                 }
             };
         }
@@ -3668,6 +3847,16 @@
                 throw new Error('备份文件的数据结构不完整');
             }
 
+            const fuelLogs = data.fuelLogs === undefined ? [] : data.fuelLogs;
+            if (!Array.isArray(fuelLogs) || fuelLogs.some(log =>
+                !log || typeof log.date !== 'string' || Number.isNaN(Date.parse(log.date)) ||
+                !Number.isFinite(Number(log.amount)) || Number(log.amount) < 0 ||
+                !Number.isFinite(Number(log.liters)) || Number(log.liters) <= 0 ||
+                !Number.isFinite(Number(log.distanceKm)) || Number(log.distanceKm) <= 0
+            )) {
+                throw new Error('备份中包含无效的加油记录');
+            }
+
             const events = data.events.map(event => {
                 const start = new Date(event.start);
                 const end = event.end ? new Date(event.end) : null;
@@ -3677,7 +3866,7 @@
                 return { ...event, start, end };
             });
 
-            return { ...data, events };
+            return { ...data, events, fuelLogs };
         }
 
         async function importUserData(file) {
@@ -3686,7 +3875,7 @@
 
             const parsed = JSON.parse(await file.text());
             const data = validateImportData(parsed);
-            if (!confirm('导入将覆盖当前账号的全部书签、快捷链接、时间轴、待办和日记。确定继续吗？')) return;
+            if (!confirm('导入将覆盖当前账号的全部书签、快捷链接、时间轴、待办、日记和加油记录。确定继续吗？')) return;
 
             bookmarks = data.bookmarks;
             quickLinks = data.quickLinks;
@@ -3697,6 +3886,7 @@
             }
             todos = data.todos;
             journal = data.journal;
+            fuelLogs = data.fuelLogs;
 
             await saveUserData();
             renderQuickLinks();
@@ -3704,6 +3894,7 @@
             renderTimeline();
             renderTodos();
             if (document.getElementById('tab-journal').classList.contains('active')) renderJournalPastEntries();
+            renderFuelLogs();
             updateSyncStatus('synced', '导入成功');
         }
 
@@ -3820,6 +4011,69 @@
         }
 
         // 常用网站功能
+        function normalizeWebsiteUrl(value) {
+            const trimmed = value.trim();
+            if (!trimmed) return '';
+            const normalized = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            try {
+                const url = new URL(normalized);
+                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            } catch (error) {
+                return '';
+            }
+        }
+
+        function websiteNameFromUrl(value) {
+            const normalized = normalizeWebsiteUrl(value);
+            if (!normalized) return '';
+
+            const hostname = new URL(normalized).hostname.toLowerCase().replace(/^www\./, '');
+            const compoundSuffixes = ['co.uk', 'ac.uk', 'gov.uk', 'com.au', 'co.jp', 'com.cn', 'com.br', 'co.nz'];
+            const suffix = compoundSuffixes.find(item => hostname.endsWith(`.${item}`));
+            const domainParts = hostname.split('.');
+            if (domainParts.length === 1) {
+                return hostname.charAt(0).toUpperCase() + hostname.slice(1);
+            }
+            const domain = suffix ? domainParts.slice(-3).join('.') : domainParts.slice(-2).join('.');
+            const knownNames = {
+                'amazon.com': 'Amazon', 'apple.com': 'Apple', 'baidu.com': '百度',
+                'bilibili.com': '哔哩哔哩', 'bristol.ac.uk': 'Bristol', 'chatgpt.com': 'ChatGPT',
+                'douyin.com': '抖音', 'facebook.com': 'Facebook', 'figma.com': 'Figma',
+                'github.com': 'GitHub', 'google.com': 'Google', 'instagram.com': 'Instagram',
+                'jd.com': '京东', 'microsoft.com': 'Microsoft', 'netflix.com': 'Netflix',
+                'notion.so': 'Notion', 'openai.com': 'OpenAI', 'reddit.com': 'Reddit',
+                'stackoverflow.com': 'Stack Overflow', 'taobao.com': '淘宝', 'twitter.com': 'X',
+                'wikipedia.org': 'Wikipedia', 'x.com': 'X', 'weibo.com': '微博',
+                'youtube.com': 'YouTube', 'zhihu.com': '知乎', 'xiaohongshu.com': '小红书'
+            };
+            if (knownNames[domain]) return knownNames[domain];
+
+            const domainName = domainParts[suffix ? domainParts.length - 3 : domainParts.length - 2];
+            return domainName ? domainName.charAt(0).toUpperCase() + domainName.slice(1) : '';
+        }
+
+        function bindWebsiteNameAutofill(nameInput, urlInput) {
+            const updateName = () => {
+                urlInput.setCustomValidity('');
+                const inferredName = websiteNameFromUrl(urlInput.value);
+                const previousAutoName = nameInput.dataset.autoName;
+                if (inferredName && (!nameInput.value.trim() || nameInput.value === previousAutoName)) {
+                    nameInput.value = inferredName;
+                    nameInput.dataset.autoName = inferredName;
+                }
+            };
+            urlInput.addEventListener('input', updateName);
+            urlInput.addEventListener('change', updateName);
+            if (urlInput.form) {
+                urlInput.form.addEventListener('reset', () => urlInput.setCustomValidity(''));
+            }
+            urlInput.addEventListener('blur', () => {
+                const normalizedUrl = normalizeWebsiteUrl(urlInput.value);
+                if (normalizedUrl) urlInput.value = normalizedUrl;
+                updateName();
+            });
+        }
+
         function renderQuickLinks() {
             const grid = document.getElementById('quickLinksGrid');
             grid.innerHTML = '';
@@ -3836,14 +4090,30 @@
                 if (link.icon) {
                     icon.textContent = link.icon;
                 } else {
-                    try {
-                        const url = new URL(link.url);
+                    const normalizedUrl = normalizeWebsiteUrl(link.url);
+                    if (normalizedUrl) {
+                        const url = new URL(normalizedUrl);
+                        const faviconSources = [
+                            `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=128`,
+                            `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname)}.ico`,
+                            `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url.origin)}&sz=128`
+                        ];
                         const img = document.createElement('img');
-                        img.src = `https://www.google.com/s2/favicons?domain=${url.hostname}&sz=128`;
                         img.alt = link.name;
+                        let faviconIndex = 0;
                         img.onload = () => icon.classList.add('has-image');
+                        img.onerror = () => {
+                            faviconIndex += 1;
+                            if (faviconIndex < faviconSources.length) {
+                                img.src = faviconSources[faviconIndex];
+                            } else {
+                                img.remove();
+                                icon.textContent = '🔗';
+                            }
+                        };
+                        img.src = faviconSources[faviconIndex];
                         icon.appendChild(img);
-                    } catch (e) {
+                    } else {
                         icon.textContent = '🔗';
                     }
                 }
@@ -3873,6 +4143,13 @@
             const modal = document.getElementById('addQuickLinkModal');
             const closeBtn = document.getElementById('closeQuickLinkModalBtn');
             const form = document.getElementById('addQuickLinkForm');
+            const quickLinkName = document.getElementById('quickLinkName');
+            const quickLinkUrl = document.getElementById('quickLinkUrl');
+            bindWebsiteNameAutofill(quickLinkName, quickLinkUrl);
+            bindWebsiteNameAutofill(
+                document.getElementById('bookmarkName'),
+                document.getElementById('bookmarkUrl')
+            );
 
             addBtn.addEventListener('click', () => modal.classList.add('active'));
             closeBtn.addEventListener('click', () => {
@@ -3882,9 +4159,16 @@
 
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                const url = normalizeWebsiteUrl(quickLinkUrl.value);
+                if (!url) {
+                    quickLinkUrl.setCustomValidity('请输入有效的 http 或 https 网址');
+                    quickLinkUrl.reportValidity();
+                    return;
+                }
+                quickLinkUrl.setCustomValidity('');
                 const newLink = {
-                    name: document.getElementById('quickLinkName').value,
-                    url: document.getElementById('quickLinkUrl').value,
+                    name: quickLinkName.value.trim() || websiteNameFromUrl(url),
+                    url,
                     icon: document.getElementById('quickLinkIcon').value || null
                 };
                 quickLinks.push(newLink);
@@ -3937,6 +4221,22 @@
             populateCategorySelect();
         }
 
+        function setupBookmarksCollapse() {
+            const button = document.getElementById('toggleBookmarksBtn');
+            const content = document.getElementById('bookmarksContent');
+            const update = () => {
+                content.hidden = bookmarksCollapsed;
+                button.textContent = bookmarksCollapsed ? '展开书签' : '收起书签';
+                button.setAttribute('aria-expanded', String(!bookmarksCollapsed));
+            };
+            button.addEventListener('click', () => {
+                bookmarksCollapsed = !bookmarksCollapsed;
+                localStorage.setItem(BOOKMARKS_COLLAPSED_KEY, String(bookmarksCollapsed));
+                update();
+            });
+            update();
+        }
+
         function renderBookmarks() {
             const grid = document.getElementById('bookmarksGrid');
             const section = bookmarks.find(s => s.category === currentCategory);
@@ -3947,28 +4247,31 @@
             }
 
             grid.innerHTML = '';
-            section.links.forEach((link, index) => {
-                const card = document.createElement('div');
-                card.className = 'bookmark-card';
+            section.links
+                .map((link, index) => ({ link, index }))
+                .sort((a, b) => a.link.url.toLowerCase().localeCompare(b.link.url.toLowerCase(), 'en'))
+                .forEach(({ link, index }) => {
+                    const card = document.createElement('div');
+                    card.className = 'bookmark-card';
 
-                const titleAttr = link.description ? ` title="${link.description.replace(/"/g, '&quot;')}"` : '';
-                const bookmarkUrlMarkup = appearanceSettings.hideBookmarkUrl
-                    ? ''
-                    : `<div class="bookmark-url">${link.url}</div>`;
+                    const titleAttr = link.description ? ` title="${link.description.replace(/"/g, '&quot;')}"` : '';
+                    const bookmarkUrlMarkup = appearanceSettings.hideBookmarkUrl
+                        ? ''
+                        : `<div class="bookmark-url">${link.url}</div>`;
 
-                card.innerHTML = `
-                    <div class="bookmark-info"${titleAttr}>
-                        <div class="bookmark-title">${link.name}</div>
-                        ${bookmarkUrlMarkup}
-                    </div>
-                    <div class="bookmark-footer">
-                        <a href="${link.url}" target="_blank" class="bookmark-link">访问</a>
-                        <button class="bookmark-delete" onclick="deleteBookmark(${index})">删除</button>
-                    </div>
-                `;
+                    card.innerHTML = `
+                        <div class="bookmark-info"${titleAttr}>
+                            <div class="bookmark-title">${link.name}</div>
+                            ${bookmarkUrlMarkup}
+                        </div>
+                        <div class="bookmark-footer">
+                            <a href="${link.url}" target="_blank" class="bookmark-link">访问</a>
+                            <button class="bookmark-delete" onclick="deleteBookmark(${index})">删除</button>
+                        </div>
+                    `;
 
-                grid.appendChild(card);
-            });
+                    grid.appendChild(card);
+                });
         }
 
         window.deleteBookmark = async function (index) {
@@ -3995,9 +4298,17 @@
         document.getElementById('addBookmarkForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
+            const bookmarkUrlInput = document.getElementById('bookmarkUrl');
+            const normalizedUrl = normalizeWebsiteUrl(bookmarkUrlInput.value);
+            if (!normalizedUrl) {
+                bookmarkUrlInput.setCustomValidity('请输入有效的 http 或 https 网址');
+                bookmarkUrlInput.reportValidity();
+                return;
+            }
+            bookmarkUrlInput.setCustomValidity('');
             const newBookmark = {
-                name: document.getElementById('bookmarkName').value,
-                url: document.getElementById('bookmarkUrl').value,
+                name: document.getElementById('bookmarkName').value.trim() || websiteNameFromUrl(normalizedUrl),
+                url: normalizedUrl,
                 description: document.getElementById('bookmarkDesc').value
             };
 
@@ -4107,6 +4418,159 @@
         window.saveUserData = saveUserData;
 
         // ===== MAIN TABS =====
+        const LITERS_PER_US_GALLON = 3.785411784;
+        const LITERS_PER_IMPERIAL_GALLON = 4.54609;
+        const KILOMETERS_PER_MILE = 1.609344;
+
+        function fuelVolumeToLiters(volume, unit) {
+            if (unit === 'usGallons') return volume * LITERS_PER_US_GALLON;
+            if (unit === 'imperialGallons') return volume * LITERS_PER_IMPERIAL_GALLON;
+            return volume;
+        }
+
+        function fuelLogMetrics(log) {
+            const liters = Number(log.liters);
+            const distanceKm = Number(log.distanceKm);
+            const amount = Number(log.amount);
+            if (![liters, distanceKm, amount].every(Number.isFinite) || liters <= 0 || distanceKm <= 0 || amount < 0) {
+                return null;
+            }
+            const kilometersPerLiter = distanceKm / liters;
+            return {
+                liters,
+                usGallons: liters / LITERS_PER_US_GALLON,
+                imperialGallons: liters / LITERS_PER_IMPERIAL_GALLON,
+                amountPerLiter: amount / liters,
+                litersPer100Km: liters / distanceKm * 100,
+                kilometersPerLiter,
+                usMpg: kilometersPerLiter * LITERS_PER_US_GALLON / KILOMETERS_PER_MILE,
+                imperialMpg: kilometersPerLiter * LITERS_PER_IMPERIAL_GALLON / KILOMETERS_PER_MILE
+            };
+        }
+
+        function formatFuelNumber(value, digits = 2) {
+            return Number(value).toLocaleString(undefined, { maximumFractionDigits: digits });
+        }
+
+        function fuelMetricMarkup(label, value) {
+            return `<div class="fuel-metric"><span class="fuel-metric-label">${label}</span><span class="fuel-metric-value">${value}</span></div>`;
+        }
+
+        function updateFuelPreview() {
+            const amount = Number(document.getElementById('fuelAmount').value);
+            const volume = Number(document.getElementById('fuelVolume').value);
+            const distanceKm = Number(document.getElementById('fuelDistance').value);
+            const unit = document.getElementById('fuelVolumeUnit').value;
+            const result = document.getElementById('fuelLiveResult');
+            result.innerHTML = '';
+            if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(volume) || volume <= 0 ||
+                !Number.isFinite(distanceKm) || distanceKm <= 0) return;
+
+            const liters = fuelVolumeToLiters(volume, unit);
+            const metrics = fuelLogMetrics({ amount, liters, distanceKm });
+            result.innerHTML = [
+                fuelMetricMarkup('油耗', `${formatFuelNumber(metrics.litersPer100Km)} L/100 km`),
+                fuelMetricMarkup('单价', `${formatFuelNumber(metrics.amountPerLiter)} / L`),
+                fuelMetricMarkup('油量换算', `${formatFuelNumber(metrics.liters)} L · ${formatFuelNumber(metrics.usGallons)} US gal · ${formatFuelNumber(metrics.imperialGallons)} Imp gal`),
+                fuelMetricMarkup('燃油经济性', `${formatFuelNumber(metrics.usMpg)} US mpg · ${formatFuelNumber(metrics.imperialMpg)} Imp mpg`)
+            ].join('');
+        }
+
+        function renderFuelLogs() {
+            const list = document.getElementById('fuelLogList');
+            const summary = document.getElementById('fuelSummary');
+            if (!list || !summary) return;
+
+            const totalAmount = fuelLogs.reduce((sum, log) => sum + Number(log.amount || 0), 0);
+            const totalLiters = fuelLogs.reduce((sum, log) => sum + Number(log.liters || 0), 0);
+            const totalDistance = fuelLogs.reduce((sum, log) => sum + Number(log.distanceKm || 0), 0);
+            const averageConsumption = totalDistance > 0 ? totalLiters / totalDistance * 100 : 0;
+            summary.innerHTML = [
+                fuelMetricMarkup('加油次数', `${fuelLogs.length} 次`),
+                fuelMetricMarkup('累计金额', formatFuelNumber(totalAmount)),
+                fuelMetricMarkup('累计油量', `${formatFuelNumber(totalLiters)} L · ${formatFuelNumber(totalLiters / LITERS_PER_US_GALLON)} US gal · ${formatFuelNumber(totalLiters / LITERS_PER_IMPERIAL_GALLON)} Imp gal`),
+                fuelMetricMarkup('累计行驶', `${formatFuelNumber(totalDistance)} km`),
+                fuelMetricMarkup('综合油耗', totalDistance > 0 ? `${formatFuelNumber(averageConsumption)} L/100 km` : '暂无数据')
+            ].join('');
+
+            list.innerHTML = '';
+            if (!fuelLogs.length) {
+                const empty = document.createElement('p');
+                empty.className = 'journal-empty';
+                empty.textContent = '还没有加油记录';
+                list.appendChild(empty);
+                return;
+            }
+
+            fuelLogs
+                .map((log, index) => ({ log, index }))
+                .sort((a, b) => String(b.log.date).localeCompare(String(a.log.date)))
+                .forEach(({ log, index }) => {
+                    const metrics = fuelLogMetrics(log);
+                    const card = document.createElement('article');
+                    card.className = 'fuel-log-card';
+                    const info = document.createElement('div');
+                    const date = document.createElement('div');
+                    date.className = 'fuel-log-date';
+                    date.textContent = log.date;
+                    const details = document.createElement('div');
+                    details.className = 'fuel-log-details';
+                    details.textContent = metrics
+                        ? `${formatFuelNumber(log.amount)} · ${formatFuelNumber(metrics.liters)} L / ${formatFuelNumber(metrics.usGallons)} US gal / ${formatFuelNumber(metrics.imperialGallons)} Imp gal · ${formatFuelNumber(log.distanceKm)} km · ${formatFuelNumber(metrics.litersPer100Km)} L/100 km · ${formatFuelNumber(metrics.amountPerLiter)} / L`
+                        : '记录数据无效，无法计算';
+                    info.append(date, details);
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.className = 'fuel-log-delete';
+                    deleteButton.type = 'button';
+                    deleteButton.textContent = '删除';
+                    deleteButton.addEventListener('click', async () => {
+                        if (!confirm('确定要删除这条加油记录吗？')) return;
+                        fuelLogs.splice(index, 1);
+                        await saveUserData();
+                        renderFuelLogs();
+                    });
+                    card.append(info, deleteButton);
+                    list.appendChild(card);
+                });
+        }
+
+        function setupFuelEconomy() {
+            const form = document.getElementById('fuelLogForm');
+            const dateInput = document.getElementById('fuelDate');
+            const today = new Date();
+            dateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            ['fuelAmount', 'fuelVolume', 'fuelDistance', 'fuelVolumeUnit'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateFuelPreview);
+                document.getElementById(id).addEventListener('change', updateFuelPreview);
+            });
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                const amount = Number(document.getElementById('fuelAmount').value);
+                const volume = Number(document.getElementById('fuelVolume').value);
+                const distanceKm = Number(document.getElementById('fuelDistance').value);
+                const liters = fuelVolumeToLiters(volume, document.getElementById('fuelVolumeUnit').value);
+                if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(liters) || liters <= 0 ||
+                    !Number.isFinite(distanceKm) || distanceKm <= 0) {
+                    updateFuelPreview();
+                    return;
+                }
+
+                fuelLogs.push({
+                    date: dateInput.value,
+                    amount,
+                    liters,
+                    distanceKm
+                });
+                await saveUserData();
+                form.reset();
+                const now = new Date();
+                dateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                updateFuelPreview();
+                renderFuelLogs();
+            });
+        }
+
         function setupMainTabs() {
             document.querySelectorAll('.main-tab').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -4121,6 +4585,7 @@
                         if (!journalInitialized) { journalInitialized = true; setupJournal(); }
                         else renderJournalPastEntries();
                     }
+                    if (tab === 'fuel') renderFuelLogs();
                 });
             });
         }

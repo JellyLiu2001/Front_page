@@ -9,6 +9,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="书签">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>书签</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap');
@@ -2425,6 +2428,8 @@
         import {
             getAuth,
             signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             signInAnonymously,
             GoogleAuthProvider,
             onAuthStateChanged,
@@ -2454,6 +2459,30 @@
         // 初始化Firebase
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+
+        // 弹窗登录在部分"添加到主屏幕"的轻应用里会被拦截，此时改用页面跳转登录
+        const POPUP_FALLBACK_ERRORS = new Set([
+            'auth/popup-blocked',
+            'auth/operation-not-supported-in-this-environment',
+            'auth/web-storage-unsupported'
+        ]);
+        async function signInWithGoogle() {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                if (POPUP_FALLBACK_ERRORS.has(error?.code)) {
+                    await signInWithRedirect(auth, provider);
+                    return;
+                }
+                throw error;
+            }
+        }
+        getRedirectResult(auth).catch(error => {
+            console.error('❌ 跳转登录失败:', error);
+            const loginError = document.getElementById('loginError');
+            if (loginError) loginError.textContent = '登录失败: ' + (error?.message || '未知错误');
+        });
         const database = getDatabase(app);
 
         let currentUser = null;
@@ -2547,9 +2576,8 @@
 
             if (googleLoginBtn) {
                 googleLoginBtn.addEventListener('click', () => handleAuthLogin(async () => {
-                    const provider = new GoogleAuthProvider();
                     console.log('📡 正在调用Firebase登录...');
-                    await signInWithPopup(auth, provider);
+                    await signInWithGoogle();
                 }, 'google'));
             }
 
@@ -3594,10 +3622,9 @@
 
         // 登录相关
         window.loginWithGoogle = async function () {
-            const provider = new GoogleAuthProvider();
             try {
                 document.getElementById('loginError').textContent = '';
-                await signInWithPopup(auth, provider);
+                await signInWithGoogle();
             } catch (error) {
                 console.error('登录错误:', error);
                 document.getElementById('loginError').textContent = '登录失败: ' + error.message;
@@ -5497,6 +5524,13 @@
             document.getElementById('clearCompletedBtn').addEventListener('click', async () => {
                 todos = todos.filter(t => !t.completed);
                 await saveUserData(); renderTodos();
+            });
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker 注册失败:', err));
             });
         }
     </script>

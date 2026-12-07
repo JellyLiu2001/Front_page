@@ -1520,6 +1520,18 @@
             margin-top: 0.7rem; font-size: 0.8rem; color: var(--text-secondary);
         }
         .journal-save-status { transition: all 0.3s; }
+        /* 分享到主页（jellyjinzheliu.com 生活页的「最近的感悟」） */
+        .journal-share { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; user-select: none; }
+        .journal-share input { accent-color: #ff2e88; width: 15px; height: 15px; cursor: pointer; }
+        .journal-share.on { color: #ff6fae; }
+        .journal-meta-left { display: flex; align-items: center; gap: 1rem; }
+        .journal-past-shared { font-size: 0.78rem; color: #ff6fae; flex-shrink: 0; }
+        .journal-past-actions { display: flex; justify-content: flex-end; padding-top: 0.6rem; }
+        .journal-share-btn {
+            background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);
+            border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.78rem; cursor: pointer;
+        }
+        .journal-share-btn:hover { color: var(--text-primary); border-color: #ff6fae; }
         .journal-save-status.saving { color: #f59e0b; }
         .journal-save-status.saved  { color: #10b981; }
         .journal-past-section { margin-top: 0.5rem; }
@@ -2181,7 +2193,12 @@
                     </div>
                     <textarea class="journal-textarea" id="journal-textarea" placeholder="记录今天的想法、感受、发生的事情..."></textarea>
                     <div class="journal-meta">
-                        <span id="journal-wordcount">0 字</span>
+                        <span class="journal-meta-left">
+                            <span id="journal-wordcount">0 字</span>
+                            <label class="journal-share" title="勾选后，这篇日记会出现在 jellyjinzheliu.com 生活页的「最近的感悟」里">
+                                <input type="checkbox" id="journal-share"> 🌐 分享到主页
+                            </label>
+                        </span>
                         <span class="journal-save-status" id="journal-save-status"></span>
                     </div>
                 </div>
@@ -5498,6 +5515,14 @@
 
             const textarea = document.getElementById('journal-textarea');
             const todayEntry = journal[journalTodayKey];
+            const shareBox = document.getElementById('journal-share');
+            shareBox.checked = !!(todayEntry && todayEntry.shared);
+            shareBox.closest('.journal-share').classList.toggle('on', shareBox.checked);
+            shareBox.addEventListener('change', () => {
+                shareBox.closest('.journal-share').classList.toggle('on', shareBox.checked);
+                clearTimeout(journalSaveTimer);
+                journalSaveToday();
+            });
             if (todayEntry) {
                 textarea.value = todayEntry.text || '';
                 journalUpdateWordCount(textarea.value);
@@ -5543,10 +5568,38 @@
             const mood = selectedMood ? selectedMood.dataset.mood : '';
             const s = document.getElementById('journal-save-status');
             s.textContent = '保存中...'; s.className = 'journal-save-status saving';
-            journal[journalTodayKey] = { text, mood, updatedAt: new Date().toISOString() };
+            const shared = document.getElementById('journal-share').checked;
+            journal[journalTodayKey] = { text, mood, shared, updatedAt: new Date().toISOString() };
             await saveUserData();
-            s.textContent = '已保存 ✓'; s.className = 'journal-save-status saved';
+            const ok = await syncSharedThought(journalTodayKey);
+            s.textContent = ok ? (shared && text.trim() ? '已保存，已分享到主页 ✓' : '已保存 ✓') : '已保存（分享到主页失败）';
+            s.className = 'journal-save-status ' + (ok ? 'saved' : 'saving');
             renderJournalPastEntries();
+        }
+
+        // 只有勾了「分享到主页」的日记会复制到公开的 thoughts/<日期>；取消勾选就删掉。
+        // 其余日记一直只在 users/<uid>/journal 里，只有自己能看。
+        async function syncSharedThought(key) {
+            if (!currentUser) return true;
+            const entry = journal[key];
+            const pubRef = ref(database, `thoughts/${key}`);
+            try {
+                if (entry && entry.shared && entry.text && entry.text.trim()) {
+                    await set(pubRef, {
+                        text: entry.text.trim().slice(0, 2000),
+                        mood: entry.mood || '',
+                        date: key,
+                        updatedAt: new Date().toISOString()
+                    });
+                } else {
+                    await remove(pubRef);
+                }
+                return true;
+            } catch (e) {
+                // 没有权限（不是站长账号，或者数据库规则还没加）
+                console.warn('分享到主页失败:', e);
+                return false;
+            }
         }
 
         function renderJournalPastEntries() {
@@ -5572,6 +5625,7 @@
                     <div class="journal-past-header">
                         <div class="journal-past-date">${formatJournalDate(key)}</div>
                         <div class="journal-past-right">
+                            ${entry.shared ? `<span class="journal-past-shared" title="已分享到主页">🌐</span>` : ''}
                             ${entry.mood ? `<span class="journal-past-mood">${entry.mood}</span>` : ''}
                             <span class="journal-past-preview">${escapeHtml(preview)}</span>
                             <span class="journal-past-toggle">▼</span>
@@ -5579,6 +5633,9 @@
                     </div>
                     <div class="journal-past-body">
                         <div class="journal-past-text">${escapeHtml(entry.text)}</div>
+                        <div class="journal-past-actions">
+                            <button class="journal-share-btn" type="button">${entry.shared ? '取消分享' : '🌐 分享到主页'}</button>
+                        </div>
                     </div>
                 `;
                 const header = card.querySelector('.journal-past-header');
@@ -5588,6 +5645,17 @@
                 header.addEventListener('click', () => {
                     const open = body.classList.toggle('open');
                     card.classList.toggle('open', open);
+                });
+                card.querySelector('.journal-share-btn').addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    entry.shared = !entry.shared;
+                    await saveUserData();
+                    const ok = await syncSharedThought(key);
+                    if (!ok) { entry.shared = !entry.shared; await saveUserData(); alert('分享失败：只有站长账号可以分享，或者数据库规则还没加。'); }
+                    renderJournalPastEntries();
+                    const again = document.getElementById('journal-past-list').querySelectorAll('.journal-past-card');
+                    const idx = pastKeys.indexOf(key);
+                    if (again[idx]) { again[idx].classList.add('open'); again[idx].querySelector('.journal-past-body').classList.add('open'); }
                 });
                 list.appendChild(card);
             });

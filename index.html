@@ -1433,9 +1433,7 @@
         .tl-modal {
             background: var(--tl-bg2); border: 1px solid var(--tl-border); border-radius: 16px;
             width: 480px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-            animation: tlModalIn 0.2s ease;
         }
-        @keyframes tlModalIn { from { transform: translateY(20px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
         .tl-modal-header { padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between; }
         .tl-modal-title { font-size: 18px; font-weight: 700; color: var(--tl-text); }
         .tl-modal-close {
@@ -1768,7 +1766,6 @@
                 border-bottom: none;
                 max-height: 88vh; max-height: 88dvh;
                 padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-                animation: sheetUp 0.25s ease;
             }
             .form-buttons { flex-direction: row; }
             .form-buttons .btn { flex: 1; }
@@ -1778,7 +1775,6 @@
                 border-radius: 18px 18px 0 0; border-bottom: none;
                 max-height: 90vh; max-height: 90dvh; overflow-y: auto;
                 padding-bottom: env(safe-area-inset-bottom);
-                animation: sheetUp 0.25s ease;
             }
             .tl-modal-body { padding: 16px; gap: 14px; }
             .tl-modal-footer .tl-btn-cancel, .tl-modal-footer .tl-btn-primary { flex: 1; padding: 11px 16px; }
@@ -1850,11 +1846,6 @@
             .quick-links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
-        @keyframes sheetUp {
-            from { transform: translateY(40px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
         /* 触摸屏：没有悬停，删除按钮需要一直可见；去掉点完后“粘住”的悬停位移 */
         @media (hover: none) {
             .quick-link-delete { opacity: 0.75; width: 22px; height: 22px; }
@@ -1865,6 +1856,89 @@
             .modal-close:hover { transform: none; }
             .quick-link-item:active { transform: scale(0.96); }
             .btn:active, .category-btn:active, .login-btn:active { transform: scale(0.98); }
+        }
+
+        /* ===== 动效 ===== */
+        :root {
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --sheet-from: translateY(24px) scale(0.97);
+        }
+        @media (max-width: 768px) { :root { --sheet-from: translateY(100%); } }
+        body { transition: background-color 0.5s ease; }
+
+        /* 主标签：滑动指示条 */
+        .main-tabs.has-indicator .main-tab.active { border-bottom-color: transparent; }
+        .main-tab-indicator {
+            position: absolute; left: 0; bottom: 0; width: 1px; height: 2px;
+            background: var(--primary-gradient); border-radius: 2px;
+            transform-origin: 0 50%; pointer-events: none; opacity: 0;
+            transition: transform 0.4s var(--ease-out), opacity 0.2s;
+        }
+        .main-tabs.has-indicator .main-tab-indicator { opacity: 1; }
+        .main-tab { transition: color 0.25s ease; }
+
+        /* 切换页面时淡入上浮 */
+        .tab-panel.active { animation: panelIn 0.4s var(--ease-out) backwards; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(14px); } }
+
+        /* 弹窗：淡入 + 上浮（手机端从底部滑出），关闭时反向 */
+        .modal, .tl-modal-overlay { opacity: 0; transition: opacity 0.25s ease; }
+        .modal, .tl-modal-overlay {
+            transition: opacity 0.25s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+        }
+        .modal.active, .tl-modal-overlay.visible { opacity: 1; }
+        .modal-content, .tl-modal { transform: var(--sheet-from); transition: transform 0.35s var(--ease-out); }
+        .modal.active .modal-content, .tl-modal-overlay.visible .tl-modal { transform: none; }
+        @starting-style {
+            .modal.active, .tl-modal-overlay.visible { opacity: 0; }
+            .modal.active .modal-content, .tl-modal-overlay.visible .tl-modal { transform: var(--sheet-from); }
+        }
+
+        /* 日记往日记录：平滑展开 */
+        .journal-past-body {
+            display: grid; grid-template-rows: 0fr; overflow: hidden;
+            padding-top: 0; padding-bottom: 0; border-top-color: transparent;
+            transition: grid-template-rows 0.35s var(--ease-out), padding-bottom 0.35s var(--ease-out), border-color 0.3s;
+        }
+        .journal-past-body.open { display: grid; grid-template-rows: 1fr; padding-bottom: 1rem; border-top-color: var(--border-color); }
+        .journal-past-text { min-height: 0; }
+        .journal-past-toggle { display: inline-block; transition: transform 0.35s var(--ease-out); }
+        .journal-past-card.open .journal-past-toggle { transform: rotate(180deg); }
+        .journal-past-preview { transition: opacity 0.2s; }
+        .journal-past-card.open .journal-past-preview { opacity: 0; }
+
+        /* 弹性小细节 */
+        .journal-mood-btn { transition: transform 0.35s var(--ease-spring), border-color 0.2s, background 0.2s; }
+        .theme-option { transition: transform 0.35s var(--ease-spring), border-color 0.2s, color 0.2s; }
+        .theme-option.active { animation: pop 0.4s var(--ease-spring); }
+        .search-type input[type="radio"]:checked + label { animation: pop 0.4s var(--ease-spring); }
+        .todo-checkbox { transition: background 0.25s, border-color 0.25s, transform 0.2s; }
+        .todo-empty-icon { animation: bounceIn 0.6s var(--ease-spring) both; }
+        .weather-icon { animation: floaty 5s ease-in-out infinite; }
+        .btn:active, .category-btn:active, .todo-filter-btn:active, .tl-tool-btn:active, .main-tab:active { transform: scale(0.96); }
+        .btn, .category-btn, .todo-filter-btn { transition: all 0.3s ease, transform 0.15s ease; }
+        @keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes bounceIn { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } }
+        @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(3deg); } }
+
+        @media (hover: hover) {
+            .quick-link-icon { transition: transform 0.4s var(--ease-spring); }
+            .quick-link-item:hover .quick-link-icon { transform: scale(1.1) rotate(-6deg); }
+            .bookmark-card:hover { transform: translateX(3px); }
+            .todo-item:hover { transform: translateX(2px); }
+        }
+
+        /* 关闭动效：设置里关掉，或系统开启了“减少动态效果” */
+        body[data-ui-motion="off"] *, body[data-ui-motion="off"] *::before, body[data-ui-motion="off"] *::after {
+            animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+            animation-delay: 0s !important; transition-duration: 0.01ms !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+                animation-delay: 0s !important; transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -2354,6 +2428,10 @@
                     <input class="setting-switch" type="checkbox" id="motionSetting">
                 </label>
                 <label class="setting-row">
+                    <span>界面动效<small>切换页面、列表出现、弹窗等过渡动画</small></span>
+                    <input class="setting-switch" type="checkbox" id="uiMotionSetting">
+                </label>
+                <label class="setting-row">
                     <span>卡片质感<small>调整卡片的通透程度</small></span>
                     <select class="setting-select" id="glassSetting">
                         <option value="clear">轻盈通透</option>
@@ -2449,7 +2527,8 @@
         let bookmarksCollapsed = localStorage.getItem(BOOKMARKS_COLLAPSED_KEY) !== 'false';
         const DEFAULT_APPEARANCE = {
             theme: 'purple', motion: true, glass: 'balanced', density: 'comfortable',
-            hideBookmarkUrl: false, showWeather: true, showSearch: true, showQuickLinks: true, accentColor: ''
+            hideBookmarkUrl: false, showWeather: true, showSearch: true, showQuickLinks: true, accentColor: '',
+            uiMotion: true
         };
         let appearanceSettings = { ...DEFAULT_APPEARANCE };
 
@@ -2470,6 +2549,81 @@
         let tlWeekStart = null; // Monday of displayed week
         let tlCurrentView = ['week', 'month', 'list'].includes(localStorage.getItem('front-page-timeline-view'))
             ? localStorage.getItem('front-page-timeline-view') : 'week';
+
+        // ===== 动效工具 =====
+        const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const EASE_SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+        const todoFx = { enterId: null, toggleId: null, at: 0 };
+
+        function motionEnabled() {
+            return appearanceSettings.uiMotion !== false
+                && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                && typeof Element.prototype.animate === 'function';
+        }
+
+        // 子元素依次浮现
+        function playStagger(container, { max = 16, step = 35 } = {}) {
+            if (!container || !motionEnabled()) return;
+            [...container.children].forEach((el, i) => {
+                el.animate([
+                    { opacity: 0, transform: 'translateY(10px) scale(0.98)' },
+                    { opacity: 1, transform: 'none' }
+                ], { duration: 420, delay: Math.min(i, max) * step, easing: EASE_OUT, fill: 'backwards' });
+            });
+        }
+
+        // 删除前的退场动画；collapse 为 true 时同时收起高度，让下面的项目平滑上移
+        function animateRemove(el, { collapse = false } = {}) {
+            if (!el || !motionEnabled()) return Promise.resolve();
+            el.style.pointerEvents = 'none';
+            let frames;
+            if (collapse) {
+                const cs = getComputedStyle(el);
+                const gap = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
+                const h = el.offsetHeight + 'px';
+                el.style.overflow = 'hidden';
+                const full = { height: h, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: '0px' };
+                frames = [
+                    { ...full, opacity: 1, transform: 'none' },
+                    { ...full, opacity: 0, transform: 'translateX(40px)', offset: 0.55 },
+                    { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: `-${gap}px`, opacity: 0, transform: 'translateX(40px)' }
+                ];
+            } else {
+                frames = [
+                    { opacity: 1, transform: 'none' },
+                    { opacity: 0, transform: 'scale(0.92)' }
+                ];
+            }
+            return el.animate(frames, { duration: collapse ? 380 : 220, easing: 'ease-in-out', fill: 'forwards' })
+                .finished.catch(() => {});
+        }
+
+        // 主标签下方的滑动指示条
+        function updateTabIndicator(animate = true) {
+            const nav = document.querySelector('.main-tabs');
+            const active = nav && nav.querySelector('.main-tab.active');
+            if (!active || !active.offsetWidth) return;
+            let indicator = nav.querySelector('.main-tab-indicator');
+            if (!indicator) {
+                indicator = document.createElement('span');
+                indicator.className = 'main-tab-indicator';
+                nav.appendChild(indicator);
+                animate = false;
+            }
+            if (!animate) indicator.style.transition = 'none';
+            indicator.style.transform = `translateX(${active.offsetLeft}px) scaleX(${active.offsetWidth})`;
+            nav.classList.add('has-indicator');
+            if (!animate) { void indicator.offsetWidth; indicator.style.transition = ''; }
+        }
+
+        // 时间轴翻页/切换视图时滑入
+        function tlSlide(dir = 0) {
+            const body = document.getElementById('tlw-body');
+            if (!body || !motionEnabled()) return;
+            const from = dir ? `translateX(${dir * 32}px)` : 'translateY(8px)';
+            body.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
+                { duration: 320, easing: EASE_OUT });
+        }
 
         function setLoginPendingState(isLoading, label = '登录中...') {
             const loginButtons = document.querySelectorAll('.login-btn');
@@ -3803,11 +3957,16 @@
             setupFuelEconomy();
             renderFuelLogs();
             uiInitialized = true;
+            updateTabIndicator(false);
+            playStagger(document.getElementById('quickLinksGrid'));
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateTabIndicator(false));
+            window.addEventListener('resize', () => updateTabIndicator(false));
         }
 
         function applyAppearanceSettings() {
             document.body.dataset.theme = appearanceSettings.theme;
             document.body.dataset.motion = appearanceSettings.motion ? 'on' : 'off';
+            document.body.dataset.uiMotion = appearanceSettings.uiMotion === false ? 'off' : 'on';
             document.body.dataset.glass = appearanceSettings.glass;
             document.body.dataset.density = appearanceSettings.density;
             document.body.dataset.customAccent = appearanceSettings.accentColor ? 'true' : 'false';
@@ -3829,6 +3988,8 @@
             const hideBookmarkUrlInput = document.getElementById('hideBookmarkUrlSetting');
             const accentColorInput = document.getElementById('accentColorSetting');
             if (motionInput) motionInput.checked = appearanceSettings.motion;
+            const uiMotionInput = document.getElementById('uiMotionSetting');
+            if (uiMotionInput) uiMotionInput.checked = appearanceSettings.uiMotion !== false;
             if (glassInput) glassInput.value = appearanceSettings.glass;
             if (densityInput) densityInput.value = appearanceSettings.density;
             if (hideBookmarkUrlInput) hideBookmarkUrlInput.checked = !!appearanceSettings.hideBookmarkUrl;
@@ -3850,6 +4011,7 @@
                     appearanceSettings = {
                         theme: ['purple', 'ocean', 'sunset', 'forest'].includes(saved.theme) ? saved.theme : DEFAULT_APPEARANCE.theme,
                         motion: typeof saved.motion === 'boolean' ? saved.motion : DEFAULT_APPEARANCE.motion,
+                        uiMotion: typeof saved.uiMotion === 'boolean' ? saved.uiMotion : DEFAULT_APPEARANCE.uiMotion,
                         glass: ['clear', 'balanced', 'solid'].includes(saved.glass) ? saved.glass : DEFAULT_APPEARANCE.glass,
                         density: ['comfortable', 'compact'].includes(saved.density) ? saved.density : DEFAULT_APPEARANCE.density,
                         hideBookmarkUrl: typeof saved.hideBookmarkUrl === 'boolean' ? saved.hideBookmarkUrl : DEFAULT_APPEARANCE.hideBookmarkUrl,
@@ -3889,6 +4051,10 @@
             });
             document.getElementById('motionSetting').addEventListener('change', event => {
                 appearanceSettings.motion = event.target.checked;
+                saveAppearanceSettings();
+            });
+            document.getElementById('uiMotionSetting').addEventListener('change', event => {
+                appearanceSettings.uiMotion = event.target.checked;
                 saveAppearanceSettings();
             });
             document.getElementById('glassSetting').addEventListener('change', event => {
@@ -4257,7 +4423,7 @@
                 deleteBtn.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    deleteQuickLink(index);
+                    deleteQuickLink(index, item);
                 });
 
                 item.appendChild(deleteBtn);
@@ -4313,8 +4479,9 @@
             document.getElementById('addQuickLinkForm').reset();
         };
 
-        async function deleteQuickLink(index) {
+        async function deleteQuickLink(index, item) {
             if (confirm('确定要删除这个常用网站吗？')) {
+                await animateRemove(item);
                 quickLinks.splice(index, 1);
                 await saveUserData();
                 renderQuickLinks();
@@ -4342,6 +4509,7 @@
                     btn.classList.add('active');
                     currentCategory = section.category;
                     renderBookmarks();
+                    playStagger(document.getElementById('bookmarksGrid'));
                 });
                 container.appendChild(btn);
             });
@@ -4358,10 +4526,25 @@
                 button.textContent = bookmarksCollapsed ? '展开书签' : '收起书签';
                 button.setAttribute('aria-expanded', String(!bookmarksCollapsed));
             };
-            button.addEventListener('click', () => {
+            button.addEventListener('click', async () => {
                 bookmarksCollapsed = !bookmarksCollapsed;
                 localStorage.setItem(BOOKMARKS_COLLAPSED_KEY, String(bookmarksCollapsed));
+                if (bookmarksCollapsed && motionEnabled() && !content.hidden) {
+                    button.textContent = '展开书签';
+                    await content.animate([
+                        { opacity: 1, transform: 'none' },
+                        { opacity: 0, transform: 'translateY(-8px)' }
+                    ], { duration: 200, easing: 'ease-in' }).finished.catch(() => {});
+                    if (!bookmarksCollapsed) return;
+                }
                 update();
+                if (!bookmarksCollapsed && motionEnabled()) {
+                    content.animate([
+                        { opacity: 0, transform: 'translateY(-8px)' },
+                        { opacity: 1, transform: 'none' }
+                    ], { duration: 300, easing: EASE_OUT });
+                    playStagger(document.getElementById('bookmarksGrid'), { step: 30 });
+                }
             });
             update();
         }
@@ -4395,7 +4578,7 @@
                         </div>
                         <div class="bookmark-footer">
                             <a href="${link.url}" target="_blank" class="bookmark-link">访问</a>
-                            <button class="bookmark-delete" onclick="deleteBookmark(${index})">删除</button>
+                            <button class="bookmark-delete" onclick="deleteBookmark(${index}, this)">删除</button>
                         </div>
                     `;
 
@@ -4403,8 +4586,9 @@
                 });
         }
 
-        window.deleteBookmark = async function (index) {
+        window.deleteBookmark = async function (index, button) {
             if (confirm('确定要删除这个书签吗？')) {
+                await animateRemove(button && button.closest('.bookmark-card'));
                 const section = bookmarks.find(s => s.category === currentCategory);
                 section.links.splice(index, 1);
                 await saveUserData();
@@ -4704,6 +4888,7 @@
             document.querySelectorAll('.main-tab').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const tab = btn.dataset.tab;
+                    const wasActive = btn.classList.contains('active');
                     document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
                     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
                     btn.classList.add('active');
@@ -4715,6 +4900,23 @@
                         else renderJournalPastEntries();
                     }
                     if (tab === 'fuel') renderFuelLogs();
+
+                    updateTabIndicator();
+                    const nav = btn.parentElement;
+                    if (nav.scrollWidth > nav.clientWidth) {
+                        nav.scrollTo({
+                            left: btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2,
+                            behavior: motionEnabled() ? 'smooth' : 'auto'
+                        });
+                    }
+                    if (wasActive) return;
+                    const staggerTargets = {
+                        bookmarks: ['quickLinksGrid', bookmarksCollapsed ? null : 'bookmarksGrid'],
+                        todos: ['todoList'],
+                        journal: ['journal-past-list'],
+                        fuel: ['fuelSummary', 'fuelLogList']
+                    };
+                    (staggerTargets[tab] || []).forEach(id => id && playStagger(document.getElementById(id)));
                 });
             });
         }
@@ -4806,6 +5008,7 @@
                     tlClosePanel();
                     renderTlProjectBar();
                     renderTlCurrentView();
+                    tlSlide(0);
                 });
                 bar.appendChild(tab);
             });
@@ -5209,6 +5412,7 @@
                     localStorage.setItem('front-page-timeline-view', tlCurrentView);
                     tlClosePanel();
                     renderTlCurrentView();
+                    tlSlide(0);
                 });
             });
             document.getElementById('tlw-prev').addEventListener('click', () => {
@@ -5219,6 +5423,7 @@
                     tlWeekStart = new Date(focused.getFullYear(), focused.getMonth() - 1, 1);
                 }
                 renderTlCurrentView();
+                tlSlide(-1);
             });
             document.getElementById('tlw-next').addEventListener('click', () => {
                 if (tlCurrentView === 'week') {
@@ -5228,9 +5433,10 @@
                     tlWeekStart = new Date(focused.getFullYear(), focused.getMonth() + 1, 1);
                 }
                 renderTlCurrentView();
+                tlSlide(1);
             });
             document.getElementById('tlw-today').addEventListener('click', () => {
-                const t = new Date(); t.setHours(0,0,0,0); tlWeekStart = tlGetWeekStart(t); renderTlCurrentView();
+                const t = new Date(); t.setHours(0,0,0,0); tlWeekStart = tlGetWeekStart(t); renderTlCurrentView(); tlSlide(0);
             });
             document.getElementById('tl-panel-close').addEventListener('click', tlClosePanel);
             document.getElementById('tl-panel-edit').addEventListener('click', () => {
@@ -5381,8 +5587,7 @@
                 const previewEl = card.querySelector('.journal-past-preview');
                 header.addEventListener('click', () => {
                     const open = body.classList.toggle('open');
-                    toggle.textContent = open ? '▲' : '▼';
-                    previewEl.style.display = open ? 'none' : '';
+                    card.classList.toggle('open', open);
                 });
                 list.appendChild(card);
             });
@@ -5410,6 +5615,8 @@
             }
 
             list.innerHTML = '';
+            const fxElapsed = performance.now() - todoFx.at;
+            const fxActive = fxElapsed < 450 && motionEnabled();
             filtered.forEach(todo => {
                 const item = document.createElement('div');
                 item.className = 'todo-item' + (todo.completed ? ' completed' : '');
@@ -5420,6 +5627,21 @@
                     <button class="todo-delete-btn" data-id="${todo.id}" title="删除">🗑️</button>
                 `;
                 list.appendChild(item);
+                // 重新渲染（包括云端同步触发的）时接着播放，不会从头闪一次
+                if (fxActive && String(todo.id) === todoFx.enterId) {
+                    item.animate([
+                        { opacity: 0, transform: 'translateY(-14px) scale(0.97)' },
+                        { opacity: 1, transform: 'none' }
+                    ], { duration: 450, delay: -fxElapsed, easing: EASE_OUT });
+                }
+                if (fxActive && String(todo.id) === todoFx.toggleId) {
+                    item.querySelector('.todo-checkbox').animate([
+                        { transform: 'scale(0.6)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }
+                    ], { duration: 420, delay: -fxElapsed, easing: EASE_SPRING });
+                    item.animate(todo.completed
+                        ? [{ opacity: 1 }, { opacity: 0.5 }]
+                        : [{ opacity: 0.5 }, { opacity: 1 }], { duration: 400, delay: -fxElapsed });
+                }
             });
         }
 
@@ -5436,8 +5658,11 @@
                 const text = input.value.trim();
                 if (!text) { input.focus(); return; }
                 const priority = document.getElementById('todoPriority').value;
-                todos.unshift({ id: `${Date.now()}_${Math.random().toString(36).slice(2)}`, text, priority, completed: false, createdAt: new Date().toISOString() });
+                const id = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                todos.unshift({ id, text, priority, completed: false, createdAt: new Date().toISOString() });
                 input.value = '';
+                Object.assign(todoFx, { enterId: id, toggleId: null, at: performance.now() });
+                renderTodos();
                 await saveUserData();
                 renderTodos();
             };
@@ -5451,10 +5676,20 @@
                 if (checkBtn) {
                     const id = checkBtn.dataset.id;
                     const t = todos.find(t => String(t.id) === id);
-                    if (t) { t.completed = !t.completed; await saveUserData(); renderTodos(); }
+                    if (t) {
+                        t.completed = !t.completed;
+                        Object.assign(todoFx, { enterId: null, toggleId: id, at: performance.now() });
+                        renderTodos();
+                        await saveUserData();
+                        renderTodos();
+                    }
                 }
                 if (delBtn) {
                     const id = delBtn.dataset.id;
+                    const item = delBtn.closest('.todo-item');
+                    if (item.dataset.removing) return;
+                    item.dataset.removing = 'true';
+                    await animateRemove(item, { collapse: true });
                     todos = todos.filter(t => String(t.id) !== id);
                     await saveUserData(); renderTodos();
                 }
@@ -5466,6 +5701,7 @@
                     btn.classList.add('active');
                     todoFilter = btn.dataset.filter;
                     renderTodos();
+                    playStagger(document.getElementById('todoList'), { step: 30 });
                 });
             });
 

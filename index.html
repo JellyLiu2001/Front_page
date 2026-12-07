@@ -3,7 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0f23">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>书签</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap');
@@ -953,39 +956,6 @@
                 font-size: 0.95rem;
             }
 
-            /* 天气组件 */
-            .weather-widget {
-                flex-direction: column;
-                text-align: center;
-                gap: 1rem;
-            }
-
-            .weather-info {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .weather-icon {
-                font-size: 2.5rem;
-            }
-
-            /* 同步状态 */
-            .sync-status {
-                top: 0.5rem;
-                right: 0.5rem;
-                font-size: 0.75rem;
-                padding: 0.4rem 0.75rem;
-            }
-
-            .user-info {
-                flex-direction: column;
-                gap: 0.25rem;
-            }
-
-            .user-info span {
-                font-size: 0.7rem;
-            }
-
             /* 搜索 */
             .search-container {
                 margin-bottom: 2rem;
@@ -1051,16 +1021,6 @@
                 font-size: 1.5rem;
             }
 
-            .action-buttons {
-                width: 100%;
-                flex-direction: column;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-
             /* 分类筛选 */
             .category-filters {
                 overflow-x: auto;
@@ -1078,27 +1038,6 @@
                 white-space: nowrap;
                 padding: 0.6rem 1.2rem;
                 font-size: 0.85rem;
-            }
-
-            /* 书签列表 */
-            .bookmark-card {
-                flex-wrap: wrap;
-                padding: 0.75rem 1rem;
-            }
-
-            .bookmark-info {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.15rem;
-            }
-
-            .bookmark-title {
-                font-size: 1rem;
-                max-width: 100%;
-            }
-
-            .bookmark-url {
-                font-size: 0.8rem;
             }
 
             /* 模态框 */
@@ -1737,6 +1676,196 @@
             font-size: 1rem;
         }
         .todo-empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        /* ===== 移动端优化 ===== */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        button, a, label, .tl-project-tab, .tlw-dcol, .tlm-day { -webkit-tap-highlight-color: transparent; }
+
+        @media (max-width: 768px) {
+            html, body { overflow-x: clip; }
+
+            /* 顶部状态栏：不再浮动遮挡标签页，改为页面顶部的一行 */
+            .sync-status {
+                position: static;
+                width: 100%;
+                justify-content: space-between;
+                border: none;
+                border-bottom: 1px solid var(--border-color);
+                border-radius: 0;
+                padding: 0.35rem 0.75rem;
+                padding-top: max(0.35rem, env(safe-area-inset-top));
+                padding-left: max(0.75rem, env(safe-area-inset-left));
+                padding-right: max(0.75rem, env(safe-area-inset-right));
+                font-size: 0.8rem;
+                background: rgba(15, 15, 35, 0.95);
+            }
+            .sync-status > #syncText { white-space: nowrap; flex-shrink: 0; margin-right: auto; }
+            .user-info { flex-direction: row; gap: 0.1rem; min-width: 0; }
+            #userEmail {
+                max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                color: var(--text-secondary); font-size: 0.75rem; margin-right: 0.25rem;
+            }
+            .logout-btn, .data-action-btn { padding: 0.45rem 0.45rem; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
+
+            /* 主标签：一屏放下，均分宽度 */
+            .main-tabs { padding: 0 0.25rem; scrollbar-width: none; }
+            .main-tabs::-webkit-scrollbar { display: none; }
+            .main-tab { flex: 1 0 auto; padding: 0.8rem 0.55rem; font-size: 0.875rem; }
+
+            .container { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+
+            /* 天气：紧凑横排 */
+            .weather-widget { padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; border-radius: 16px; }
+            .weather-info { gap: 0.75rem; min-width: 0; }
+            .weather-icon { font-size: 2.2rem; }
+            .weather-details { min-width: 0; }
+            .weather-details h3 { font-size: 1.1rem; }
+            .weather-details p { font-size: 0.8rem; }
+            .weather-temp { font-size: 1.9rem; flex-shrink: 0; }
+
+            /* 常用网站 */
+            .quick-links-container { margin-bottom: 1.25rem; }
+            .quick-links-header { margin-bottom: 0.75rem; padding: 0 0.25rem; }
+            .quick-links-header h3 { font-size: 1.05rem; }
+
+            /* 搜索：引擎标签左对齐可横滑，避免开头被截掉 */
+            .search-container { margin-bottom: 1.75rem; }
+            .search-group { gap: 0.75rem; }
+            .type-text { display: none; }
+            .search-type {
+                justify-content: flex-start;
+                scrollbar-width: none;
+                margin: 0 -1rem;
+                padding: 0 1rem 0.25rem;
+                scroll-padding: 0 1rem;
+            }
+            .search-type::-webkit-scrollbar { display: none; }
+            .search-type li { flex-shrink: 0; }
+            .search-type label:hover { transform: none; }
+
+            /* 我的书签 */
+            .section-header { margin-bottom: 1.25rem; gap: 0.75rem; }
+            .action-buttons { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .action-buttons .btn { padding: 0.7rem 0.4rem; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .category-filters { gap: 0.5rem; margin: 0 -1rem 1.25rem; padding: 0 1rem 0.25rem; }
+
+            .bookmarks-grid { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+            .bookmark-card { padding: 0.7rem 0.75rem 0.7rem 1rem; gap: 0.6rem; }
+            .bookmark-info { flex-direction: column; align-items: stretch; gap: 0.15rem; }
+            .bookmark-title { max-width: 100%; font-size: 0.95rem; flex-shrink: 1; }
+            .bookmark-url { font-size: 0.78rem; }
+            .bookmark-footer { gap: 0.4rem; }
+            .bookmark-link, .bookmark-delete {
+                display: inline-flex; align-items: center; justify-content: center;
+                padding: 0.4rem 0.7rem; font-size: 0.82rem;
+            }
+
+            /* 弹窗：底部抽屉样式 */
+            .modal { align-items: flex-end; padding: 0; }
+            .modal-content {
+                max-width: none;
+                border-radius: 20px 20px 0 0;
+                border-bottom: none;
+                max-height: 88vh; max-height: 88dvh;
+                padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+                animation: sheetUp 0.25s ease;
+            }
+            .form-buttons { flex-direction: row; }
+            .form-buttons .btn { flex: 1; }
+            .tl-modal-overlay { align-items: flex-end; }
+            .tl-modal {
+                width: 100%; max-width: 100vw !important;
+                border-radius: 18px 18px 0 0; border-bottom: none;
+                max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+                padding-bottom: env(safe-area-inset-bottom);
+                animation: sheetUp 0.25s ease;
+            }
+            .tl-modal-body { padding: 16px; gap: 14px; }
+            .tl-modal-footer .tl-btn-cancel, .tl-modal-footer .tl-btn-primary { flex: 1; padding: 11px 16px; }
+            .tl-color-swatch { width: 34px; height: 34px; }
+
+            /* iOS 输入框小于 16px 会自动放大页面 */
+            input, select, textarea,
+            .tl-form-group input, .tl-form-group textarea,
+            .todo-priority-select, .setting-select { font-size: 16px; }
+
+            /* 时间轴 */
+            #tab-timeline.active { height: calc(100vh - 46px); height: calc(100dvh - 46px); }
+            .tl-toolbar-left > svg { display: none; }
+            .tl-project-bar { padding: 8px 10px; scrollbar-width: none; }
+            .tl-project-bar::-webkit-scrollbar { display: none; }
+            .tlw-range-label { font-size: 13px; white-space: nowrap; }
+            .tlw-dhead { padding: 8px 2px 6px; }
+            .tlw-dname { font-size: 10px; letter-spacing: 0; }
+            .tlw-dnum { font-size: 15px; width: 28px; height: 28px; }
+            .tlw-dcol { padding: 4px 2px; }
+            .tlw-event { font-size: 10px; padding: 2px 4px; border-radius: 4px; }
+            .tl-outlook-wrap { padding: 10px; gap: 10px; }
+            .tl-outlook-header { padding: 10px 12px; }
+            .tl-outlook-iframe { min-height: 0; }
+            .tl-detail-panel.visible { box-shadow: -8px 0 30px rgba(0,0,0,0.5); }
+            .tl-panel-close { padding: 8px 10px; }
+
+            /* 待办 */
+            .todo-container { padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+            .todo-header { margin-bottom: 1rem; gap: 0.75rem; }
+            .todo-title { font-size: 1.5rem; }
+            .todo-add-form { padding: 0.9rem; margin-bottom: 1rem; }
+            .todo-input-row { flex-wrap: wrap; gap: 0.6rem; }
+            .todo-input { flex: 1 1 100%; min-width: 0; }
+            .todo-priority-select { flex: 1; min-width: 0; }
+            .todo-filters { margin-bottom: 1rem; }
+            .todo-filter-btn { flex: 1; padding: 0.6rem 0.5rem; }
+            .todo-item { padding: 0.85rem 0.9rem; gap: 0.75rem; }
+            .todo-checkbox { width: 26px; height: 26px; }
+
+            /* 日记 */
+            .journal-container { padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+            .journal-today-card { padding: 1.1rem; margin-bottom: 1.5rem; }
+            .journal-date-label { font-size: 1.2rem; }
+            .journal-mood-row { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+            .journal-mood-btn { width: 40px; height: 40px; }
+            .journal-textarea { min-height: 180px; padding: 0.85rem; }
+            .journal-past-header { padding: 0.8rem 0.9rem; }
+            .journal-past-preview { max-width: none; }
+            .journal-past-body { padding: 0 0.9rem 0.9rem; }
+
+            /* 油耗 */
+            .fuel-container { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+            .fuel-title { font-size: 1.4rem; }
+            .fuel-description { font-size: 0.9rem; }
+            .fuel-live-result, .fuel-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .fuel-form-actions .btn { width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .quick-links-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .quick-link-item { padding: 0.65rem 0.25rem 0.55rem; }
+            .bookmark-link, .bookmark-delete { padding: 0.4rem 0.6rem; }
+        }
+
+        @media (max-width: 360px) {
+            #userEmail { display: none; }
+            .main-tab { padding: 0.8rem 0.4rem; font-size: 0.82rem; }
+            .quick-links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @keyframes sheetUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 触摸屏：没有悬停，删除按钮需要一直可见；去掉点完后“粘住”的悬停位移 */
+        @media (hover: none) {
+            .quick-link-delete { opacity: 0.75; width: 22px; height: 22px; }
+            .todo-delete-btn { opacity: 0.6; padding: 0.4rem; }
+            .quick-link-item:hover, .btn:hover, .theme-option:hover,
+            .login-btn:hover, .tll-event:hover, .tlw-event:hover { transform: none; }
+            .quick-link-add-btn:hover { transform: none; }
+            .modal-close:hover { transform: none; }
+            .quick-link-item:active { transform: scale(0.96); }
+            .btn:active, .category-btn:active, .login-btn:active { transform: scale(0.98); }
+        }
     </style>
 </head>
 
